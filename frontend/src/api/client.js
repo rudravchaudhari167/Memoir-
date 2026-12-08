@@ -1,89 +1,219 @@
+import { localStore } from './localStore.js';
+
 const JSON_HEADERS = {
   'Content-Type': 'application/json',
 };
 
-async function request(path, options = {}) {
+let backendMode = null; // null = probe once, 'java' = connected to Java server, 'browser' = standalone localStorage
+
+async function requestJavaApi(path, options = {}) {
   const response = await fetch(path, options);
-  let data = null;
+  const contentType = response.headers.get('content-type') || '';
   const text = await response.text();
+
+  // If static host returns HTML fallback (e.g. Vercel SPA rewrite) or 404/405, treat as unavailable Java backend
+  if (!contentType.includes('application/json')) {
+    const err = new Error('Java backend API unavailable');
+    err.isUnavailable = true;
+    throw err;
+  }
+
+  let data = null;
   if (text) {
     try {
       data = JSON.parse(text);
     } catch {
-      data = { raw: text };
+      const err = new Error('Invalid JSON response from API');
+      err.isUnavailable = true;
+      throw err;
     }
   }
+
   if (!response.ok) {
-    const msg = (data && data.error) || `Request failed (${response.status})`;
-    throw new Error(msg);
+    const err = new Error((data && data.error) || `Request failed (${response.status})`);
+    if (response.status === 404 || response.status >= 502) {
+      err.isUnavailable = true;
+    }
+    throw err;
   }
+
   return data;
 }
 
+async function callWithFallback(javaFn, localFn) {
+  if (backendMode === 'browser') {
+    return localFn();
+  }
+  try {
+    const res = await javaFn();
+    backendMode = 'java';
+    return res;
+  } catch (err) {
+    if (err?.isUnavailable || err?.name === 'TypeError') {
+      backendMode = 'browser';
+      return localFn();
+    }
+    throw err;
+  }
+}
+
 export const api = {
-  getBootstrap: () => request('/api/bootstrap'),
+  getBootstrap: () =>
+    callWithFallback(
+      async () => {
+        const res = await requestJavaApi('/api/bootstrap');
+        return { ...res, storageMode: 'java' };
+      },
+      () => localStore.getBootstrap()
+    ),
 
   // Memories
-  getMemories: ({ keyword = '', category = 'All', mood = 'All', sort = 'newest' } = {}) => {
-    const params = new URLSearchParams({ keyword, category, mood, sort });
-    return request(`/api/memories?${params.toString()}`);
-  },
   createMemory: (payload) =>
-    request('/api/memories', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(payload) }),
+    callWithFallback(
+      () => requestJavaApi('/api/memories', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(payload) }),
+      () => localStore.createMemory(payload)
+    ),
   updateMemory: (id, payload) =>
-    request(`/api/memories/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      headers: JSON_HEADERS,
-      body: JSON.stringify(payload),
-    }),
-  deleteMemory: (id) => request(`/api/memories/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    callWithFallback(
+      () =>
+        requestJavaApi(`/api/memories/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: JSON_HEADERS,
+          body: JSON.stringify(payload),
+        }),
+      () => localStore.updateMemory(id, payload)
+    ),
+  deleteMemory: (id) =>
+    callWithFallback(
+      () => requestJavaApi(`/api/memories/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      () => localStore.deleteMemory(id)
+    ),
 
   // Letters
-  getLetters: () => request('/api/letters'),
   writeLetter: (payload) =>
-    request('/api/letters', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(payload) }),
-  deleteLetter: (id) => request(`/api/letters/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    callWithFallback(
+      () => requestJavaApi('/api/letters', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(payload) }),
+      () => localStore.writeLetter(payload)
+    ),
+  deleteLetter: (id) =>
+    callWithFallback(
+      () => requestJavaApi(`/api/letters/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      () => localStore.deleteLetter(id)
+    ),
 
   // Goals
   createGoal: (payload) =>
-    request('/api/goals', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(payload) }),
+    callWithFallback(
+      () => requestJavaApi('/api/goals', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(payload) }),
+      () => localStore.createGoal(payload)
+    ),
   updateGoal: (id, payload) =>
-    request(`/api/goals/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      headers: JSON_HEADERS,
-      body: JSON.stringify(payload),
-    }),
-  deleteGoal: (id) => request(`/api/goals/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    callWithFallback(
+      () =>
+        requestJavaApi(`/api/goals/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: JSON_HEADERS,
+          body: JSON.stringify(payload),
+        }),
+      () => localStore.updateGoal(id, payload)
+    ),
+  deleteGoal: (id) =>
+    callWithFallback(
+      () => requestJavaApi(`/api/goals/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      () => localStore.deleteGoal(id)
+    ),
 
   // Shopping
   createShoppingItem: (payload) =>
-    request('/api/shopping', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(payload) }),
-  toggleShoppingItem: (id) => request(`/api/shopping/${encodeURIComponent(id)}/toggle`, { method: 'PATCH' }),
-  deleteShoppingItem: (id) => request(`/api/shopping/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    callWithFallback(
+      () => requestJavaApi('/api/shopping', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(payload) }),
+      () => localStore.createShoppingItem(payload)
+    ),
+  toggleShoppingItem: (id) =>
+    callWithFallback(
+      () => requestJavaApi(`/api/shopping/${encodeURIComponent(id)}/toggle`, { method: 'PATCH' }),
+      () => localStore.toggleShoppingItem(id)
+    ),
+  deleteShoppingItem: (id) =>
+    callWithFallback(
+      () => requestJavaApi(`/api/shopping/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      () => localStore.deleteShoppingItem(id)
+    ),
 
   // Tasks
   createTask: (title) =>
-    request('/api/tasks', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ title }) }),
-  toggleTask: (id) => request(`/api/tasks/${encodeURIComponent(id)}/toggle`, { method: 'PATCH' }),
-  deleteTask: (id) => request(`/api/tasks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    callWithFallback(
+      () => requestJavaApi('/api/tasks', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ title }) }),
+      () => localStore.createTask(title)
+    ),
+  toggleTask: (id) =>
+    callWithFallback(
+      () => requestJavaApi(`/api/tasks/${encodeURIComponent(id)}/toggle`, { method: 'PATCH' }),
+      () => localStore.toggleTask(id)
+    ),
+  deleteTask: (id) =>
+    callWithFallback(
+      () => requestJavaApi(`/api/tasks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      () => localStore.deleteTask(id)
+    ),
 
   // Reminders
   createReminder: (payload) =>
-    request('/api/reminders', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(payload) }),
-  toggleReminder: (id) => request(`/api/reminders/${encodeURIComponent(id)}/toggle`, { method: 'PATCH' }),
-  deleteReminder: (id) => request(`/api/reminders/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    callWithFallback(
+      () => requestJavaApi('/api/reminders', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(payload) }),
+      () => localStore.createReminder(payload)
+    ),
+  toggleReminder: (id) =>
+    callWithFallback(
+      () => requestJavaApi(`/api/reminders/${encodeURIComponent(id)}/toggle`, { method: 'PATCH' }),
+      () => localStore.toggleReminder(id)
+    ),
+  deleteReminder: (id) =>
+    callWithFallback(
+      () => requestJavaApi(`/api/reminders/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      () => localStore.deleteReminder(id)
+    ),
 
   // Notifications
-  markAllNotificationsRead: () => request('/api/notifications/read-all', { method: 'POST' }),
-  clearNotifications: () => request('/api/notifications', { method: 'DELETE' }),
+  markAllNotificationsRead: () =>
+    callWithFallback(
+      () => requestJavaApi('/api/notifications/read-all', { method: 'POST' }),
+      () => localStore.markAllNotificationsRead()
+    ),
+  clearNotifications: () =>
+    callWithFallback(
+      () => requestJavaApi('/api/notifications', { method: 'DELETE' }),
+      () => localStore.clearNotifications()
+    ),
 
   // Profile & Settings
   updateProfile: (userName) =>
-    request('/api/profile', { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ userName }) }),
+    callWithFallback(
+      () => requestJavaApi('/api/profile', { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ userName }) }),
+      () => localStore.updateProfile(userName)
+    ),
   backupData: (targetDir = '') =>
-    request('/api/backup', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ targetDir }) }),
+    callWithFallback(
+      () => requestJavaApi('/api/backup', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ targetDir }) }),
+      () => {
+        throw new Error('Folder backup requires local Java server. Use "Download JSON Snapshot" in web mode.');
+      }
+    ),
   restoreData: (sourceDir = '') =>
-    request('/api/restore', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ sourceDir }) }),
-  clearAllData: () => request('/api/data/clear', { method: 'POST' }),
-  runThreadDemo: () => request('/api/thread-demo', { method: 'POST' }),
+    callWithFallback(
+      () => requestJavaApi('/api/restore', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ sourceDir }) }),
+      () => {
+        throw new Error('Folder restore requires local Java server.');
+      }
+    ),
+  clearAllData: () =>
+    callWithFallback(
+      () => requestJavaApi('/api/data/clear', { method: 'POST' }),
+      () => localStore.clearAllData()
+    ),
+  runThreadDemo: () =>
+    callWithFallback(
+      () => requestJavaApi('/api/thread-demo', { method: 'POST' }),
+      () => localStore.runThreadDemo()
+    ),
 };

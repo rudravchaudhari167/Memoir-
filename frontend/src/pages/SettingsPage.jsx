@@ -137,41 +137,54 @@ export function SettingsPage({
 
       {/* 2. Local Data Storage & Backups */}
       <section className="vintage-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.1rem' }}>
-          💾 Local Data Storage &amp; Backups
-        </h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.1rem' }}>
+            💾 Local Data Storage &amp; Backups
+          </h2>
+          <span className={`pill ${data.storageMode === 'java' ? 'pill-olive' : 'pill-tan'}`}>
+            {data.storageMode === 'java' ? 'Java Backend (.dat)' : 'Browser Storage (Web Mode)'}
+          </span>
+        </div>
         <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-          Storage Directory: <code>{data.dataDirPath}</code>
+          Storage Location: <code>{data.dataDirPath}</code>
         </p>
         <p style={{ fontSize: '0.84rem', fontStyle: 'italic', color: 'var(--text-muted)' }}>
-          Data is persisted by the Java backend in serialized <code>.dat</code> files and managed locally without external databases.
+          {data.storageMode === 'java'
+            ? 'Data is persisted by the Java backend in serialized .dat files and managed locally without external databases.'
+            : 'Running in standalone browser mode — your entries are saved automatically in your browser localStorage.'}
         </p>
 
-        <div className="field-group" style={{ marginBlockEnd: '0.25rem' }}>
-          <label htmlFor="settings-backup-dir" className="field-label">
-            Backup / Restore Folder Path (relative to project or absolute)
-          </label>
-          <input
-            id="settings-backup-dir"
-            type="text"
-            className="vintage-input"
-            value={backupDir}
-            onChange={(e) => setBackupDir(e.target.value)}
-          />
-        </div>
+        {data.storageMode === 'java' && (
+          <div className="field-group" style={{ marginBlockEnd: '0.25rem' }}>
+            <label htmlFor="settings-backup-dir" className="field-label">
+              Backup / Restore Folder Path (relative to project or absolute)
+            </label>
+            <input
+              id="settings-backup-dir"
+              type="text"
+              className="vintage-input"
+              value={backupDir}
+              onChange={(e) => setBackupDir(e.target.value)}
+            />
+          </div>
+        )}
 
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '0.6rem' }}>
           <button type="button" className="btn btn-secondary" onClick={handleExportJson}>
             Download JSON Snapshot
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => onBackupData(backupDir)}>
-            Export .dat Backup
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={() => onRestoreData(backupDir)}>
-            Restore Data
-          </button>
+          {data.storageMode === 'java' && (
+            <>
+              <button type="button" className="btn btn-secondary" onClick={() => onBackupData(backupDir)}>
+                Export .dat Backup
+              </button>
+              <button type="button" className="btn btn-secondary" onClick={() => onRestoreData(backupDir)}>
+                Restore Data
+              </button>
+            </>
+          )}
           <button type="button" className="btn btn-terracotta" onClick={() => setClearConfirmOpen(true)}>
-            Clear All Data
+            {data.storageMode === 'java' ? 'Clear All Data' : 'Reset Demo Data'}
           </button>
         </div>
       </section>
