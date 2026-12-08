@@ -178,11 +178,14 @@ public final class TimeCapsuleServer {
                     String title = JsonUtil.getString(body, "title", "").trim();
                     String content = JsonUtil.getString(body, "content", "").trim();
                     String unlockStr = JsonUtil.getString(body, "unlockDate", "").trim();
+                    String stampStyle = JsonUtil.getString(body, "stampStyle", "hourglass").trim();
+                    String paperStyle = JsonUtil.getString(body, "paperStyle", "parchment").trim();
+                    String sealColor = JsonUtil.getString(body, "sealColor", "terracotta").trim();
                     if (unlockStr.isEmpty()) {
                         throw new InvalidEntryException("Unlock Date", "Please select an unlock date.");
                     }
                     LocalDate unlockDate = LocalDate.parse(unlockStr);
-                    FutureLetter letter = new FutureLetter(title, content, unlockDate);
+                    FutureLetter letter = new FutureLetter(title, content, unlockDate, stampStyle, paperStyle, sealColor);
                     letterService.writeLetter(letter);
                     sendJson(exchange, 201, letterToMap(letter));
                     return;
@@ -570,6 +573,9 @@ public final class TimeCapsuleServer {
         map.put("formattedUnlockDate", l.getFormattedUnlockDate());
         map.put("unlocked", unlocked);
         map.put("sealed", !unlocked);
+        map.put("stampStyle", l.getStampStyle());
+        map.put("paperStyle", l.getPaperStyle());
+        map.put("sealColor", l.getSealColor());
         return map;
     }
 

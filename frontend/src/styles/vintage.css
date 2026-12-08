@@ -938,6 +938,7 @@
   }
 
   .letter-paper {
+    position: relative;
     background: #fdf8ee;
     border: 1px solid var(--card-border);
     border-radius: 16px;
@@ -948,14 +949,150 @@
     gap: 1.25rem;
   }
 
+  .letter-paper.paper-ruled {
+    background:
+      linear-gradient(90deg, transparent 34px, rgba(189, 120, 97, 0.28) 34px, rgba(189, 120, 97, 0.28) 36px, transparent 36px),
+      repeating-linear-gradient(180deg, #fffdf7 0px, #fffdf7 31px, rgba(115, 116, 91, 0.16) 31px, rgba(115, 116, 91, 0.16) 32px);
+    padding-inline-start: 3.1rem;
+  }
+
+  .letter-paper.paper-botanical {
+    background:
+      radial-gradient(circle at 92% 90%, rgba(115, 116, 91, 0.14), transparent 42%),
+      #f5f7ee;
+    border-color: #cbd5bd;
+  }
+
+  .letter-paper.paper-airmail {
+    background:
+      linear-gradient(#fdf9f0, #fdf9f0) padding-box,
+      repeating-linear-gradient(
+        -45deg,
+        #bd7861 0 12px,
+        #fdf9f0 12px 22px,
+        #626d4c 22px 34px,
+        #fdf9f0 34px 44px
+      ) border-box;
+    border: 6px solid transparent;
+  }
+
+  .letter-paper.paper-midnight {
+    background: linear-gradient(155deg, #2d3428 0%, #3a4233 100%);
+    border-color: #546049;
+    color: #f5e5d2;
+  }
+
+  .letter-paper.paper-midnight .page-title {
+    color: #f9ecdb;
+  }
+
+  .letter-paper.paper-midnight .page-subtitle {
+    color: #d6c6b2;
+  }
+
   .letter-prose {
     font-family: var(--font-serif);
     font-size: 1.04rem;
     line-height: 1.8;
-    color: var(--text-dark);
+    color: inherit;
     white-space: pre-wrap;
     padding: 1.15rem 0;
-    border-block: 1px dashed var(--card-border);
+    border-block: 1px dashed rgba(135, 116, 94, 0.4);
+  }
+
+  /* Letter Stamp, Paper & Seal Pickers */
+  .picker-fieldset {
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 0.7rem 0.85rem 0.8rem;
+    margin: 0 0 0.85rem;
+    background: rgba(255, 250, 240, 0.65);
+  }
+
+  .picker-fieldset legend {
+    padding-inline: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  .picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .picker-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.45rem 0.35rem;
+    border: 1.5px solid var(--card-border);
+    border-radius: 10px;
+    background: var(--card-bg);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+  }
+
+  .picker-tile:hover {
+    background: var(--card-bg-alt);
+    transform: translateY(-1px);
+  }
+
+  .picker-tile:has(:checked) {
+    border-color: var(--terracotta);
+    background: #f9ebe0;
+    box-shadow: 0 0 0 2px rgba(189, 120, 97, 0.22);
+  }
+
+  .picker-tile:has(:focus-visible) {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .paper-swatch {
+    inline-size: 40px;
+    block-size: 24px;
+    border-radius: 5px;
+    border: 1px solid rgba(85, 64, 47, 0.28);
+  }
+
+  .seal-swatch {
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 243, 229, 0.85);
+    box-shadow: 0 1px 4px rgba(40, 28, 18, 0.25);
+  }
+
+  .prompt-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-block-end: 0.65rem;
+  }
+
+  .prompt-chip {
+    padding: 0.28rem 0.68rem;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: #f4e6d5;
+    color: var(--text-dark);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .prompt-chip:hover {
+    background: var(--soft-peach);
+    border-color: var(--terracotta);
   }
 
   /* Timeline */

@@ -17,23 +17,40 @@ public class FutureLetter extends MemoryEntry implements Unlockable, Searchable 
 
     private LocalDate unlockDate;
     private boolean sealed;
+    private String stampStyle;
+    private String paperStyle;
+    private String sealColor;
 
     public FutureLetter() {
         super();
         this.unlockDate = LocalDate.now().plusMonths(1);
         this.sealed = true;
+        this.stampStyle = "hourglass";
+        this.paperStyle = "parchment";
+        this.sealColor = "terracotta";
     }
 
     public FutureLetter(String title, String content, LocalDate unlockDate) {
+        this(title, content, unlockDate, "hourglass", "parchment", "terracotta");
+    }
+
+    public FutureLetter(String title, String content, LocalDate unlockDate,
+                        String stampStyle, String paperStyle, String sealColor) {
         super(title, content);
         this.unlockDate = (unlockDate != null) ? unlockDate : LocalDate.now().plusMonths(1);
         this.sealed = true;
+        this.stampStyle = (stampStyle == null || stampStyle.trim().isEmpty()) ? "hourglass" : stampStyle.trim();
+        this.paperStyle = (paperStyle == null || paperStyle.trim().isEmpty()) ? "parchment" : paperStyle.trim();
+        this.sealColor = (sealColor == null || sealColor.trim().isEmpty()) ? "terracotta" : sealColor.trim();
     }
 
     public FutureLetter(String id, String title, String content, LocalDate dateCreated, LocalDate unlockDate, boolean sealed) {
         super(id, title, content, dateCreated);
         this.unlockDate = (unlockDate != null) ? unlockDate : LocalDate.now().plusMonths(1);
         this.sealed = sealed;
+        this.stampStyle = "hourglass";
+        this.paperStyle = "parchment";
+        this.sealColor = "terracotta";
     }
 
     @Override
@@ -60,6 +77,30 @@ public class FutureLetter extends MemoryEntry implements Unlockable, Searchable 
 
     public void setSealed(boolean sealed) {
         this.sealed = sealed;
+    }
+
+    public String getStampStyle() {
+        return (stampStyle == null || stampStyle.trim().isEmpty()) ? "hourglass" : stampStyle;
+    }
+
+    public void setStampStyle(String stampStyle) {
+        this.stampStyle = stampStyle;
+    }
+
+    public String getPaperStyle() {
+        return (paperStyle == null || paperStyle.trim().isEmpty()) ? "parchment" : paperStyle;
+    }
+
+    public void setPaperStyle(String paperStyle) {
+        this.paperStyle = paperStyle;
+    }
+
+    public String getSealColor() {
+        return (sealColor == null || sealColor.trim().isEmpty()) ? "terracotta" : sealColor;
+    }
+
+    public void setSealColor(String sealColor) {
+        this.sealColor = sealColor;
     }
 
     public String getFormattedUnlockDate() {

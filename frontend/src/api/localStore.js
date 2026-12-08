@@ -111,6 +111,9 @@ function seedDefaultState() {
         dateCreated: today,
         unlockDate: addMonthsIso(6),
         sealed: true,
+        stampStyle: 'star',
+        paperStyle: 'parchment',
+        sealColor: 'terracotta',
       },
       {
         id: 'let2',
@@ -120,6 +123,9 @@ function seedDefaultState() {
         dateCreated: todayIso(-30),
         unlockDate: todayIso(-3),
         sealed: false,
+        stampStyle: 'botanical',
+        paperStyle: 'ruled',
+        sealColor: 'olive',
       },
     ],
     goals: [
@@ -281,6 +287,9 @@ export const localStore = {
         formattedUnlockDate: formatDisplayDate(l.unlockDate),
         unlocked: isUnlocked,
         sealed: !isUnlocked,
+        stampStyle: l.stampStyle || 'hourglass',
+        paperStyle: l.paperStyle || 'parchment',
+        sealColor: l.sealColor || 'terracotta',
       };
       if (isUnlocked) unlocked.push(dto);
       else locked.push(dto);
@@ -396,6 +405,9 @@ export const localStore = {
       dateCreated: todayIso(0),
       unlockDate,
       sealed: true,
+      stampStyle: payload.stampStyle || 'hourglass',
+      paperStyle: payload.paperStyle || 'parchment',
+      sealColor: payload.sealColor || 'terracotta',
     };
     state.letters.unshift(letter);
     addLog(state, `Sealed future letter: '${title}' to unlock on ${formatDisplayDate(unlockDate)}`);

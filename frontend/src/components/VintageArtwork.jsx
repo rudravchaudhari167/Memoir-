@@ -134,17 +134,118 @@ export function PolaroidThumbnail() {
   );
 }
 
-export function EnvelopeIllustration({ locked }) {
+export const STAMP_OPTIONS = [
+  { id: 'hourglass', label: 'Hourglass', topText: 'TIMECAPSULE', bottomText: 'POSTAGE', bg: '#EEDCC4', border: '#D6BE9F', accent: '#BD7861' },
+  { id: 'botanical', label: 'Botanical', topText: 'BOTANICAL', bottomText: 'HERBARIUM', bg: '#E5ECDC', border: '#B9C7A8', accent: '#586744' },
+  { id: 'mountain', label: 'Horizon', topText: 'HORIZON', bottomText: 'AIR MAIL', bg: '#F6E2CC', border: '#DFB690', accent: '#B4693E' },
+  { id: 'heart', label: 'Keepsake', topText: 'KEEPSAKE', bottomText: 'WITH LOVE', bg: '#F6E0DF', border: '#DCACAA', accent: '#A64D53' },
+  { id: 'star', label: 'Celestial', topText: 'CELESTIAL', bottomText: 'NIGHT POST', bg: '#E1E6EC', border: '#AFBCCA', accent: '#3D4E5E' },
+  { id: 'quill', label: 'Chronicle', topText: 'CHRONICLE', bottomText: 'ARCHIVE', bg: '#EFE3D3', border: '#C9B193', accent: '#6E4B32' },
+];
+
+export const SEAL_OPTIONS = [
+  { id: 'terracotta', label: 'Terracotta', wax: '#BD7861', ring: '#F4D7C8', envBg: '#F8EBDA', flapBg: '#EFE0CC' },
+  { id: 'olive', label: 'Forest Olive', wax: '#626D4C', ring: '#DCE4CE', envBg: '#EFF2E6', flapBg: '#E3E9D6' },
+  { id: 'rose', label: 'Dusty Rose', wax: '#B45D63', ring: '#F4D7DA', envBg: '#FAF0EF', flapBg: '#F1DFDE' },
+  { id: 'gold', label: 'Antique Gold', wax: '#B8873E', ring: '#F9E8C3', envBg: '#FBF3DF', flapBg: '#F4E5C5' },
+  { id: 'midnight', label: 'Midnight Wax', wax: '#3F495A', ring: '#D7DFEB', envBg: '#EDF0F5', flapBg: '#DFE5EE' },
+];
+
+export function StampEmblem({ stampStyle = 'hourglass', accent = '#BD7861' }) {
+  switch (stampStyle) {
+    case 'botanical':
+      return (
+        <g transform="translate(23, 18)">
+          <path d="M4 22C8 14 14 8 22 3" stroke={accent} strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M8 16C4 15 3 11 5 8C8 10 9 13 8 16Z" fill={accent} opacity="0.85" />
+          <path d="M12 13C16 14 20 12 20 8C17 7 14 9 12 13Z" fill={accent} opacity="0.85" />
+          <path d="M17 7C16 3 19 1 23 2C22 5 20 7 17 7Z" fill={accent} />
+        </g>
+      );
+    case 'mountain':
+      return (
+        <g transform="translate(17, 19)">
+          <circle cx="28" cy="7" r="4.5" fill={accent} opacity="0.8" />
+          <path d="M2 22L12 10L20 17L27 11L36 22Z" fill={accent} opacity="0.85" />
+          <path d="M7 22L16 14L24 22Z" fill="#FFFDF8" opacity="0.4" />
+        </g>
+      );
+    case 'heart':
+      return (
+        <g transform="translate(23, 20)">
+          <path
+            d="M13 22C13 22 3 15.5 3 8.8C3 5.5 5.6 3 8.8 3C10.8 3 12.2 4 13 5.4C13.8 4 15.2 3 17.2 3C20.4 3 23 5.5 23 8.8C23 15.5 13 22 13 22Z"
+            fill={accent}
+            opacity="0.9"
+          />
+          <path d="M7 8.5C7 7 8 6 9.5 6" stroke="#FFFDF8" strokeWidth="1.3" strokeLinecap="round" />
+        </g>
+      );
+    case 'star':
+      return (
+        <g transform="translate(22, 18)">
+          <path
+            d="M14 2L16.7 9.3L24 12L16.7 14.7L14 22L11.3 14.7L4 12L11.3 9.3Z"
+            fill={accent}
+          />
+          <circle cx="23" cy="5" r="1.5" fill={accent} opacity="0.7" />
+          <circle cx="5" cy="19" r="1.3" fill={accent} opacity="0.7" />
+        </g>
+      );
+    case 'quill':
+      return (
+        <g transform="translate(22, 18)">
+          <path
+            d="M22 3C14 5 8 11 5 21L10 19C15 16 20 10 22 3Z"
+            fill={accent}
+            opacity="0.88"
+          />
+          <path d="M3 23L16 9" stroke="#FFFDF8" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M2 23L6 22" stroke={accent} strokeWidth="2" strokeLinecap="round" />
+        </g>
+      );
+    case 'hourglass':
+    default:
+      return (
+        <g transform="translate(27, 20)">
+          <HourglassLogo size={16} color={accent} />
+        </g>
+      );
+  }
+}
+
+export function PostageStamp({ stampStyle = 'hourglass', width = 72, height = 66 }) {
+  const opt = STAMP_OPTIONS.find((s) => s.id === stampStyle) || STAMP_OPTIONS[0];
+  return (
+    <svg width={width} height={height} viewBox="0 0 72 66" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="70" height="64" rx="2" fill={opt.bg} stroke={opt.border} strokeDasharray="3 2" />
+      <rect x="5" y="5" width="62" height="56" stroke={opt.accent} strokeWidth="1.2" />
+      <text x="36" y="15" textAnchor="middle" fill={opt.accent} fontSize="6.4" fontWeight="700" fontFamily="sans-serif">
+        {opt.topText}
+      </text>
+      <StampEmblem stampStyle={opt.id} accent={opt.accent} />
+      <text x="36" y="55" textAnchor="middle" fill={opt.accent} fontSize="6.2" fontWeight="700" fontFamily="sans-serif">
+        {opt.bottomText}
+      </text>
+      <circle cx="58" cy="24" r="13" stroke="rgba(64, 48, 32, 0.32)" strokeWidth="1" />
+      <line x1="42" y1="24" x2="68" y2="24" stroke="rgba(64, 48, 32, 0.32)" strokeWidth="1" />
+    </svg>
+  );
+}
+
+export function EnvelopeIllustration({ locked, stampStyle = 'hourglass', sealColor = 'terracotta' }) {
+  const seal = SEAL_OPTIONS.find((s) => s.id === sealColor) || SEAL_OPTIONS[0];
+  const stamp = STAMP_OPTIONS.find((s) => s.id === stampStyle) || STAMP_OPTIONS[0];
   return (
     <svg width="210" height="122" viewBox="0 0 210 122" fill="none" aria-hidden="true">
-      <rect x="6" y="10" width="198" height="106" rx="8" fill="#F8EBDA" stroke="#D5C2AA" strokeWidth="1.8" />
+      <rect x="6" y="10" width="198" height="106" rx="8" fill={seal.envBg} stroke="#D5C2AA" strokeWidth="1.8" />
       {locked ? (
         <>
-          <path d="M8 14L105 70L202 14" fill="#EFE0CC" stroke="#CBB79D" strokeWidth="1.6" />
+          <path d="M8 14L105 70L202 14" fill={seal.flapBg} stroke="#CBB79D" strokeWidth="1.6" />
           <path d="M8 112L80 58" stroke="#D5C2AA" strokeWidth="1.4" />
           <path d="M202 112L130 58" stroke="#D5C2AA" strokeWidth="1.4" />
-          <circle cx="105" cy="70" r="17" fill="#BD7861" />
-          <circle cx="105" cy="70" r="13.5" fill="none" stroke="#F4D7C8" strokeWidth="1.2" opacity="0.8" />
+          <circle cx="105" cy="70" r="17" fill={seal.wax} />
+          <circle cx="105" cy="70" r="13.5" fill="none" stroke={seal.ring} strokeWidth="1.2" opacity="0.85" />
           <text
             x="105"
             y="74"
@@ -156,38 +257,28 @@ export function EnvelopeIllustration({ locked }) {
           >
             TC
           </text>
+          {/* Mini postage stamp badge in bottom-right of sealed envelope */}
+          <g transform="translate(166, 76) scale(0.45)">
+            <rect x="1" y="1" width="70" height="64" rx="2" fill={stamp.bg} stroke={stamp.border} strokeDasharray="3 2" />
+            <rect x="5" y="5" width="62" height="56" stroke={stamp.accent} strokeWidth="1.4" />
+            <StampEmblem stampStyle={stamp.id} accent={stamp.accent} />
+          </g>
         </>
       ) : (
         <>
           <path d="M8 112L105 52L202 112" stroke="#D5C2AA" strokeWidth="1.4" />
           <rect x="30" y="16" width="150" height="58" rx="4" fill="#FFFDF8" stroke="#E0D2BE" />
-          <line x1="45" y1="30" x2="165" y2="30" stroke="#D4C4AE" strokeWidth="1.4" />
-          <line x1="45" y1="42" x2="152" y2="42" stroke="#D4C4AE" strokeWidth="1.4" />
-          <line x1="45" y1="54" x2="132" y2="54" stroke="#D4C4AE" strokeWidth="1.4" />
-          <circle cx="155" cy="56" r="10" fill="#73745B" opacity="0.2" />
-          <path d="M150 56L154 60L161 52" stroke="#585B44" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="45" y1="30" x2="140" y2="30" stroke="#D4C4AE" strokeWidth="1.4" />
+          <line x1="45" y1="42" x2="136" y2="42" stroke="#D4C4AE" strokeWidth="1.4" />
+          <line x1="45" y1="54" x2="118" y2="54" stroke="#D4C4AE" strokeWidth="1.4" />
+          {/* Mini stamp on letter peeking out */}
+          <g transform="translate(147, 21) scale(0.4)">
+            <rect x="1" y="1" width="70" height="64" rx="2" fill={stamp.bg} stroke={stamp.border} strokeDasharray="3 2" />
+            <rect x="5" y="5" width="62" height="56" stroke={stamp.accent} strokeWidth="1.4" />
+            <StampEmblem stampStyle={stamp.id} accent={stamp.accent} />
+          </g>
         </>
       )}
-    </svg>
-  );
-}
-
-export function PostageStamp() {
-  return (
-    <svg width="72" height="66" viewBox="0 0 72 66" fill="none" aria-hidden="true">
-      <rect x="1" y="1" width="70" height="64" rx="2" fill="#EEDCC4" stroke="#D6BE9F" strokeDasharray="3 2" />
-      <rect x="5" y="5" width="62" height="56" stroke="#BD7861" strokeWidth="1.2" />
-      <text x="36" y="15" textAnchor="middle" fill="#BD7861" fontSize="6.5" fontWeight="700" fontFamily="sans-serif">
-        TIMECAPSULE
-      </text>
-      <g transform="translate(27, 20)">
-        <HourglassLogo size={16} color="#BD7861" />
-      </g>
-      <text x="36" y="55" textAnchor="middle" fill="#BD7861" fontSize="6.5" fontWeight="700" fontFamily="sans-serif">
-        POSTAGE
-      </text>
-      <circle cx="58" cy="24" r="13" stroke="rgba(64, 48, 32, 0.35)" strokeWidth="1" />
-      <line x1="42" y1="24" x2="68" y2="24" stroke="rgba(64, 48, 32, 0.35)" strokeWidth="1" />
     </svg>
   );
 }
