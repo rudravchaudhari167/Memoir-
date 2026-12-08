@@ -399,14 +399,6 @@ export function NavIcon({ type, size = 18 }) {
           <path d="M2 3h3l2.4 12h11.2l2-8H6.2" />
         </svg>
       );
-    case 'JOURNEY':
-      return (
-        <svg {...props}>
-          <line x1="5" y1="21" x2="5" y2="4" />
-          <path d="M5 4h13l-3 4.5L18 13H5" fill="currentColor" opacity="0.2" />
-          <path d="M5 4h13l-3 4.5L18 13H5" />
-        </svg>
-      );
     case 'SETTINGS':
       return (
         <svg {...props}>

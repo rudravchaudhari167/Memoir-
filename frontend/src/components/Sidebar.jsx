@@ -6,7 +6,6 @@ export const NAV_ITEMS = [
   { id: 'Future Letters', label: 'Future Letters', icon: 'LETTERS' },
   { id: 'My Goals', label: 'My Goals', icon: 'GOALS' },
   { id: 'Shopping List', label: 'Shopping List', icon: 'SHOPPING' },
-  { id: 'My Journey', label: 'My Journey', icon: 'JOURNEY' },
   { id: 'Settings', label: 'Settings', icon: 'SETTINGS' },
 ];
 

@@ -5,7 +5,6 @@ import { Sidebar } from './components/Sidebar.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { GoalsPage } from './pages/GoalsPage.jsx';
 import { JournalPage } from './pages/JournalPage.jsx';
-import { JourneyPage } from './pages/JourneyPage.jsx';
 import { LettersPage } from './pages/LettersPage.jsx';
 import { SettingsPage } from './pages/SettingsPage.jsx';
 import { ShoppingPage } from './pages/ShoppingPage.jsx';
@@ -208,8 +207,6 @@ export function App() {
               onDeleteItem={(id) => runMutation(() => api.deleteShoppingItem(id), 'Item removed')}
             />
           )}
-
-          {activePage === 'My Journey' && <JourneyPage data={data} />}
 
           {activePage === 'Settings' && (
             <SettingsPage
