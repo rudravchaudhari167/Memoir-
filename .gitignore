@@ -1,0 +1,17 @@
+# Compiled Java artifacts
+bin/
+*.class
+TimeCapsule.jar
+
+# Node / Vite frontend dependencies & build output
+frontend/node_modules/
+frontend/dist/
+
+# Local runtime & backup data
+timecapsule_data/
+timecapsule_backup/
+
+# OS & IDE temporary files
+.DS_Store
+.idea/workspace.xml
+.idea/tasks.xml
