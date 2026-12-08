@@ -4,7 +4,11 @@ const JSON_HEADERS = {
   'Content-Type': 'application/json',
 };
 
-let backendMode = null; // null = probe once, 'java' = connected to Java server, 'browser' = standalone localStorage
+const isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+let backendMode = isLocalHost ? null : 'browser'; // null = probe once on localhost, 'java' = Core Java server, 'browser' = standalone localStorage
 
 async function requestJavaApi(path, options = {}) {
   const response = await fetch(path, options);
